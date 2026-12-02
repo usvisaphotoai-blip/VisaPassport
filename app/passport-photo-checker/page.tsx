@@ -275,6 +275,12 @@ export default function PassportPhotoCheckerPage() {
             icon: "🌐",
           },
           {
+            title: "ICAO Standard Photo",
+            desc: "Make india  photo to the ICAO Doc 9303 biometric rules.",
+            href: "/icao-standard-photograph",
+            icon: "🛂",
+          },
+          {
             title: "Passport Size Photo Maker",
             desc: "Crop, fix the background and download a compliant photo.",
             href: "/passport-size-photo-maker",
