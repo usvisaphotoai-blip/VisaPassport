@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import RefundForm from "./RefundForm";
 
 export const metadata: Metadata = {
   title: "Refund Policy",
-  description: "PixPassport refund policy: a 100% refund if a government agency rejects your processed photo. How to claim within 30 days and how long refunds take.",
+  description: "PixPassport refund policy: a 100% refund if a government agency rejects your processed photo. How to claim within 2 days and how long refunds take.",
   alternates: {
     canonical: "https://www.pixpassport.com/refund-policy",
     languages: {
@@ -17,14 +18,14 @@ export default function RefundPolicyPage() {
   return (
     <div className="bg-white">
       <section className="bg-gray-50 border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
           <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900">Refund Policy</h1>
-          <p className="mt-3 text-gray-500">Last updated: November 24, 2026</p>
+          <p className="mt-3 text-gray-500">Last updated: December 4, 2026</p>
         </div>
       </section>
 
       <section className="py-12 lg:py-16">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 prose prose-slate prose-sm max-w-none">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 prose prose-slate prose-sm">
           <div className="space-y-10">
             <div>
               <h2 className="text-xl font-bold text-slate-900 mb-3">1. Our 100% Money-Back Guarantee</h2>
@@ -41,7 +42,7 @@ export default function RefundPolicyPage() {
                 To keep things fair and fast for everyone, we ask for a few simple things:
               </p>
               <ul className="list-disc pl-5 space-y-2 text-sm text-gray-600">
-                <li>Request your refund within <strong>30 days</strong> of your original purchase.</li>
+                <li>Request your refund within <strong>2 days (48 hours)</strong> of your original purchase. Requests after this window are not accepted.</li>
                 <li>Share <strong>screenshot proof</strong> or an official notification showing the photo was rejected by the government agency.</li>
                 <li>Include the email address used for the purchase or your transaction ID.</li>
               </ul>
@@ -57,7 +58,7 @@ export default function RefundPolicyPage() {
             <div>
               <h2 className="text-xl font-bold text-slate-900 mb-3">4. Processing Time and Method</h2>
               <ul className="list-disc pl-5 space-y-2 text-sm text-gray-600">
-                <li>Approved refunds are processed within <strong>5 to 10 business days</strong> of approval.</li>
+                <li>Approved refunds are processed within <strong>10 to 20 business days</strong> of approval.</li>
                 <li>Your refund goes back to the <strong>original payment method</strong> used during the transaction. We&apos;re unable to issue refunds to alternate cards or accounts.</li>
               </ul>
             </div>
@@ -65,15 +66,18 @@ export default function RefundPolicyPage() {
             <div>
               <h2 className="text-xl font-bold text-slate-900 mb-3">5. Other Refund Reasons</h2>
               <p className="text-sm text-gray-600 leading-relaxed">
-                Because our service delivers immediate digital downloads, refund requests for reasons other than official photo rejection (e.g., changing your mind, accidental duplicate purchases, or finding an alternative service) are reviewed on a case-by-case basis. We&apos;re happy to work with you — just reach out and explain your situation.
+                Because our service delivers immediate digital downloads, refund requests for reasons other than official photo rejection (e.g., changing your mind, accidental duplicate purchases, or finding an alternative service) are not eligible once your photo has been processed and made available for download, because the work has already been delivered.
               </p>
             </div>
 
             <div>
               <h2 className="text-xl font-bold text-slate-900 mb-3">6. How to Request a Refund</h2>
               <p className="text-sm text-gray-600 leading-relaxed">
-                To start a refund request, email our team at <a href="mailto:refund@pixpassport.com" className="font-semibold text-slate-900 underline">refund@pixpassport.com</a> or <a href="mailto:support@pixpassport.com" className="font-semibold text-slate-900 underline">support@pixpassport.com</a> with your transaction details and proof of photo rejection. We aim to respond quickly and make the process as painless as possible.
+                Fill in the refund request form below with your transaction ID, payment proof and the official rejection notice. All requests are handled through this form so we can review them quickly.
               </p>
+              <div id="refund-form" className="mt-5 not-prose">
+                <RefundForm />
+              </div>
             </div>
           </div>
         </div>
@@ -112,6 +116,9 @@ export default function RefundPolicyPage() {
             Create Photo
           </Link>
         </div>
+        <p className="max-w-3xl mx-auto px-4 mt-6 text-center text-xs text-gray-400">
+          If the form is not working for you, write to refund@pixpassport.com or support@pixpassport.com.
+        </p>
       </section>
     </div>
   );

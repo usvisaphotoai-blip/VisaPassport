@@ -13,7 +13,7 @@ const faqs: FAQItem[] = [
   {
     category: "orders",
     q: "How do I request a refund if my photo was rejected?",
-    a: "We offer a 100% money-back guarantee. If your processed photo is rejected by any government agency, email refund@pixpassport.com within 30 days with your transaction ID and a screenshot/photo of the rejection notice. Approved refunds are returned to your original payment method in 5–10 business days.",
+    a: "We offer a 100% money-back guarantee. If your processed photo is rejected by any government agency, email refund@pixpassport.com within 2 days (48 hours) of purchase with your transaction ID and a screenshot/photo of the rejection notice. Approved refunds are returned to your original payment method in 10–20 business days.",
   },
   {
     category: "downloads",

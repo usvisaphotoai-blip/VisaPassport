@@ -78,9 +78,9 @@ export default async function TermsPage() {
                 </p>
               </div>
               <ul className="list-disc pl-5 space-y-2 text-sm text-gray-600">
-                <li>To request a refund, contact us at <a href="mailto:refund@pixpassport.com" className="font-semibold text-slate-900 underline">refund@pixpassport.com</a> within <strong>30 days</strong> of purchase</li>
+                <li>To request a refund, contact us at <a href="mailto:refund@pixpassport.com" className="font-semibold text-slate-900 underline">refund@pixpassport.com</a> within <strong>2 days (48 hours)</strong> of purchase</li>
                 <li>You must provide your transaction ID and evidence of photo rejection (screenshot of rejection notice)</li>
-                <li>Refunds are issued to the original payment method within 5–10 business days</li>
+                <li>Refunds are issued to the original payment method within 10–20 business days</li>
                 <li>For more details, please see our <Link href="/refund-policy" className="text-blue-600 underline">Refund Policy</Link> page.</li>
               </ul>
             </div>

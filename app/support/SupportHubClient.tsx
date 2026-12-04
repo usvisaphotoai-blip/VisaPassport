@@ -26,7 +26,7 @@ const allFaqs: FAQItem[] = [
   {
     category: "orders",
     q: "How do I request a refund if my photo was rejected?",
-    a: "We offer a 100% money-back guarantee. If your processed photo is rejected by any government agency, email refund@pixpassport.com within 30 days with your transaction ID and a screenshot/photo of the rejection notice. Approved refunds are returned to your original payment method in 5–10 business days.",
+    a: "We offer a 100% money-back guarantee. If your processed photo is rejected by any government agency, email refund@pixpassport.com within 2 days (48 hours) of purchase with your transaction ID and a screenshot/photo of the rejection notice. Approved refunds are returned to your original payment method in 10–20 business days.",
   },
   {
     category: "downloads",
@@ -863,7 +863,7 @@ export default function SupportHubClient() {
                 <div className="space-y-2">
                   <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wide">3 Simple Steps to Claim:</h4>
                   <ol className="list-decimal pl-5 space-y-1.5 text-xs text-slate-600">
-                    <li>Contact us within <strong>30 days</strong> of original purchase.</li>
+                    <li>Contact us within <strong>2 days (48 hours)</strong> of original purchase.</li>
                     <li>Email <a href="mailto:refund@pixpassport.com" className="font-bold text-lime-700 underline">refund@pixpassport.com</a> with your transaction ID / purchase email.</li>
                     <li>Attach screenshot proof or an official notification of photo rejection.</li>
                   </ol>

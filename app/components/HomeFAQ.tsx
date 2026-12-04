@@ -16,7 +16,7 @@ export const defaultFaqs: FAQ[] = [
   },
   {
     q: "What if my photo is rejected?",
-    a: "If a photo you bought from PixPassport is rejected for an official passport, visa or ID application, you get a 100% refund of the price you paid. Request it within 30 days of purchase.",
+    a: "If a photo you bought from PixPassport is rejected for an official passport, visa or ID application, you get a 100% refund of the price you paid. Request it within 2 days (48 hours) of purchase.",
   },
   {
     q: "Is it cheaper than a pharmacy or photo studio?",

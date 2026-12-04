@@ -13,6 +13,7 @@ interface SendMailOptions {
   text?: string;
   html?: string;
   bcc?: string | string[];
+  replyTo?: string;
   attachments?: EmailAttachment[];
 }
 
@@ -50,7 +51,7 @@ export const sendEmail = async (options: SendMailOptions) => {
       from: fromEmail,
       to: options.to,
       subject: options.subject,
-      replyTo: replyTo,
+      replyTo: options.replyTo || replyTo,
     };
 
     if (options.bcc) {
