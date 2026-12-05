@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useMemo } from "react";
-import jsPDF from "jspdf";
 import { useSearchParams } from "next/navigation";
 import { getClientTimezoneCurrency } from "@/lib/currency";
 import { trackAdsPurchaseConversion } from "@/lib/ads-conversion";
@@ -93,6 +92,15 @@ async function setPngDpi(blob: Blob, dpi: number): Promise<Blob> {
   chunk[16] = 1; // unit: metre
   view.setUint32(17, crc32(chunk.subarray(4, 17)));
   return new Blob([bytes.subarray(0, IHDR_END), chunk, bytes.subarray(IHDR_END)], { type: "image/png" });
+}
+
+function canvasToBlob(canvas: HTMLCanvasElement, mime = "image/jpeg"): Promise<Blob> {
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob failed"))), mime, 0.95),
+  );
+}
+async function canvasToBytes(canvas: HTMLCanvasElement) {
+  return new Uint8Array(await (await canvasToBlob(canvas)).arrayBuffer());
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -451,7 +459,10 @@ export default function PrintTemplateApp() {
       )
     : null;
 
+  // Bumped on every photo change so a slow URL load can't replace a photo picked later
+  const loadIdRef = useRef(0);
   const loadPhotoFromUrl = (url: string) => {
+    const loadId = ++loadIdRef.current;
     setImageSrc(url);
     setImageLoadError(null);
     setPaidPhotoExpired(false);
@@ -470,6 +481,8 @@ export default function PrintTemplateApp() {
               return { img: await loadImage(objectUrl), status };
             } catch {
               return { img: null, status }; // Downloaded but not a decodable image
+            } finally {
+              URL.revokeObjectURL(objectUrl); // a loaded image stays drawable
             }
           }
           if (status < 500) break; // 4xx won't change on retry
@@ -489,6 +502,7 @@ export default function PrintTemplateApp() {
     };
     fetchPhoto()
       .then(({ img, status }) => {
+        if (loadId !== loadIdRef.current) return;
         if (img) {
           setImageObj(img);
           return;
@@ -553,12 +567,14 @@ export default function PrintTemplateApp() {
       return;
     }
     setUploadError(null);
+    const loadId = ++loadIdRef.current;
 
     const reader = new FileReader();
     reader.onload = (event) => {
       const src = event.target?.result as string;
       loadImage(src)
         .then((img) => {
+          if (loadId !== loadIdRef.current) return;
           setImageSrc(src);
           setImageObj(img);
         })
@@ -582,6 +598,7 @@ export default function PrintTemplateApp() {
   };
 
   const handleChangePhoto = () => {
+    loadIdRef.current++;
     setImageSrc(null);
     setImageObj(null);
     setUploadError(null);
@@ -651,20 +668,20 @@ export default function PrintTemplateApp() {
     const name = `${fileBaseName}${hd ? `_HD-${dpi}dpi` : ""}`;
 
     if (format === "pdf") {
+      const [{ default: jsPDF }, jpeg] = await Promise.all([import("jspdf"), canvasToBytes(canvas)]);
       const { sheetW, sheetH } = layout;
       const pdf = new jsPDF({
         orientation: sheetW > sheetH ? "landscape" : "portrait",
         unit: "mm",
         format: [sheetW, sheetH],
       });
-      pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, sheetW, sheetH);
+      pdf.addImage(jpeg, "JPEG", 0, 0, sheetW, sheetH);
       pdf.save(`${name}.pdf`);
       return;
     }
 
     const mime = format === "png" ? "image/png" : "image/jpeg";
-    const raw = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, 0.95));
-    if (!raw) throw new Error("toBlob failed");
+    const raw = await canvasToBlob(canvas, mime);
     const blob = format === "png" ? await setPngDpi(raw, dpi) : await setJpegDpi(raw, dpi);
     saveBlob(blob, `${name}.${format}`);
   };
@@ -680,10 +697,20 @@ export default function PrintTemplateApp() {
   };
 
   // Upload final image to Cloudinary
+  const lastUploadRef = useRef("");
   const uploadFinalImageToCloudinary = async (format: DownloadFormat) => {
     try {
       if (!canvasRef.current) return;
-      const dataUrl = canvasRef.current.toDataURL("image/jpeg", 0.95);
+      const key = `${imageSrc}|${fileBaseName}|${cropLines}|${margin}|${spacing}`;
+      if (lastUploadRef.current === key) return;
+      lastUploadRef.current = key;
+      const blob = await canvasToBlob(canvasRef.current);
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
 
       await fetch("/api/upload-template", {
         method: "POST",
@@ -1439,7 +1466,7 @@ export default function PrintTemplateApp() {
                         key={format}
                         type="button"
                         onClick={() => downloadHd(format)}
-                        disabled={layout.max === 0}
+                        disabled={!imageObj || layout.max === 0}
                         className={`py-2.5 px-1 rounded-xl font-bold text-sm transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                           i === 0
                             ? "bg-lime-600 hover:bg-lime-700 text-white shadow-xs"
@@ -1457,7 +1484,7 @@ export default function PrintTemplateApp() {
                   <button
                     type="button"
                     onClick={openFreeDownload}
-                    disabled={layout.max === 0}
+                    disabled={!imageObj || layout.max === 0}
                     className="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 active:bg-slate-950 text-white text-sm font-black shadow-md shadow-slate-800/20 transition-all cursor-pointer disabled:bg-slate-300 disabled:shadow-none disabled:cursor-not-allowed"
                   >
                     {countdownRunning ? `Free Download · ready in ${formatClock(FREE_DELAY_MS - countdownMs)}` : "Free Download"}
@@ -1496,7 +1523,12 @@ export default function PrintTemplateApp() {
                 aria-label={`Print sheet preview: ${photoCount} photos on ${paper.name} paper`}
                 className="w-auto h-auto max-w-full max-h-[50vh] lg:max-h-[70vh] rounded-sm shadow-md bg-white"
               />
-              {layout.max === 0 && (
+              {!imageObj && (
+                <p role="status" className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-slate-600">
+                  Loading your photo…
+                </p>
+              )}
+              {imageObj && layout.max === 0 && (
                 <div className="absolute inset-0 flex items-center justify-center p-6">
                   <p role="alert" className="max-w-sm text-center text-sm font-semibold text-slate-700 bg-white border border-amber-200 rounded-xl px-4 py-3 shadow-sm">
                     A {photo.width}×{photo.height} mm photo doesn&apos;t fit on {paper.name} paper. Choose bigger paper or turn on borderless print.

@@ -33,40 +33,16 @@ const ICONS = {
 
 const cx = (...c: (string | false | undefined | null)[]) => c.filter(Boolean).join(" ");
 
-function DedicatedSupportBanner() {
-  return (
-    <div className="bg-[#0f172a] border border-slate-800 rounded-2xl p-4 text-white shadow-md">
-      <div className="flex flex-col sm:flex-row items-start gap-4">
-        <div className="w-12 h-12 rounded-xl bg-lime-950/60 border border-lime-500/30 flex items-center justify-center shrink-0 shadow-inner">
-          <Icon d={ICONS.mail} size={22} className="text-lime-400" />
-        </div>
-        <div className="space-y-2 flex-1">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">Support par e-mail 24h/24, 7j/7</h3>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#134e4a]/70 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />En direct 24/7
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">Une question sur votre photo ou votre commande ? Notre équipe support vous répond à tout moment par e-mail.</p>
-          <div className="pt-1 flex flex-wrap items-center gap-3.5">
-            <a href="mailto:support@pixpassport.com" className="inline-flex items-center gap-2 bg-[#84cc16] hover:bg-[#74b816] active:scale-[0.98] text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all shadow-md shadow-lime-500/20">
-              <Icon d={ICONS.mail} size={15} className="text-white" /><span>support@pixpassport.com</span>
-            </a>
-            <div className="flex items-center gap-1.5 text-xs text-slate-300 font-medium"><Icon d={ICONS.clock} size={14} className="text-lime-400" /><span>Réponse en moins de 15 min</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function PreviewClientFr({
-  photoId, previewUrl, documentType, metrics, localPrice: initialLocalPrice, expertPrice: initialExpertPrice, initialIsPaid,
+  photoId, previewUrl, documentType, metrics, localPrice: initialLocalPrice, expertPrice: initialExpertPrice, initialIsPaid, hasPrintSheet, downloadToken: initialDownloadToken,
 }: {
-  photoId: string; previewUrl: string; documentType: string; metrics: Record<string, unknown>; localPrice: LocalPrice; expertPrice: LocalPrice; initialIsPaid?: boolean;
+  photoId: string; previewUrl: string; documentType: string; metrics: Record<string, unknown>; localPrice: LocalPrice; expertPrice: LocalPrice; initialIsPaid?: boolean; hasPrintSheet?: boolean; downloadToken?: string;
 }) {
   const { data: session, status } = useSession();
   const [hasPaid, setHasPaid] = useState(initialIsPaid || false);
+  // Guests can only download with this token; it arrives with the page or after payment
+  const [downloadToken, setDownloadToken] = useState(initialDownloadToken || "");
+  const tokenQuery = downloadToken ? `?token=${encodeURIComponent(downloadToken)}` : "";
   const [guestEmail, setGuestEmail] = useState("");
   const [localPrice, setLocalPrice] = useState<LocalPrice>(initialLocalPrice);
   const [expertPrice, setExpertPrice] = useState<LocalPrice>(initialExpertPrice);
@@ -89,6 +65,7 @@ export default function PreviewClientFr({
     photoId, localPrice: isExpertPlan ? expertPrice : localPrice, isExpert: isExpertPlan, guestEmail,
     status: status === "authenticated" ? "authenticated" : status === "loading" ? "loading" : "unauthenticated", session, setHasPaid,
     locale: "fr",
+    onSuccess: (data) => { if (data?.downloadToken) setDownloadToken(data.downloadToken); },
   });
 
   const onPaymentClick = () => {
@@ -132,11 +109,12 @@ export default function PreviewClientFr({
   }, [initialLocalPrice]);
 
   const handleEmailPhoto = async () => {
-    const emailTo = window.prompt("Entrez votre adresse email pour recevoir la photo :");
+    const emailTo = window.prompt("Entrez votre adresse email pour recevoir la photo :", guestEmail || session?.user?.email || "");
     if (!emailTo) return;
     try {
       const res = await fetch("/api/send-photo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: emailTo, photoUrl: previewUrl, documentType, photoId, locale: "fr" }) });
-      alert(res.ok ? "Photo envoyée ! Vérifiez votre boîte de réception." : "Échec de l'envoi. Veuillez réessayer.");
+      const data = res.ok ? null : await res.json().catch(() => null);
+      alert(res.ok ? "Photo envoyée ! Vérifiez votre boîte de réception." : data?.error || "Échec de l'envoi. Veuillez réessayer.");
     } catch { alert("Erreur lors de l'envoi de l'email."); }
   };
 
@@ -197,7 +175,6 @@ export default function PreviewClientFr({
                   </div>
                 </div>
               )}
-              <div className="hidden lg:block"><DedicatedSupportBanner /></div>
             </div>
 
             {/* Right — Order Panel */}
@@ -285,23 +262,17 @@ export default function PreviewClientFr({
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      <div className="bg-emerald-50 rounded-2xl p-6 text-center border border-emerald-200">
-                        <div aria-hidden="true" className="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">🎉</div>
-                        <p className="text-emerald-800 font-semibold text-xl">{fr.result.paymentSuccess}</p>
-                        <p className="text-emerald-600 text-sm mt-1">{fr.result.photoReady}</p>
-                      </div>
-                      <a href={`/api/download/${photoId}`} download={`photo-${documentType}.jpeg`} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2.5 transition-colors text-sm">
+                      <a href={`/api/download/${photoId}${tokenQuery}`} download={`photo-${documentType}.jpeg`} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2.5 transition-colors text-sm">
                         <Icon d={ICONS.download} size={16} />{fr.result.downloadDigital} {docCategory}
                       </a>
-                      <a href={`/passport-photo-print-template-generator?imageUrl=${encodeURIComponent(`/api/download/${photoId}`)}&width=${spec?.width_mm || ""}&height=${spec?.height_mm || ""}&name=${encodeURIComponent(spec?.name || "")}`} className="w-full bg-lime-600 hover:bg-lime-700 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2.5 transition-colors text-sm">
+                      <a href={`/passport-photo-print-template-generator?imageUrl=${encodeURIComponent(`/api/download/${photoId}${tokenQuery}`)}&width=${spec?.width_mm || ""}&height=${spec?.height_mm || ""}&name=${encodeURIComponent(spec?.name || "")}`} className="w-full bg-lime-600 hover:bg-lime-700 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2.5 transition-colors text-sm">
                         <Icon d={ICONS.photo} size={16} className="shrink-0" />Personnaliser & Imprimer (A4 / 4×6 / 5×7)
                       </a>
-                      <a href={`/api/download-sheet/${photoId}`} download={`planche-A4-${documentType}.jpeg`} className="w-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-bold py-4 rounded-xl flex items-center justify-center gap-2.5 transition-colors text-sm">
+                      {hasPrintSheet && <a href={`/api/download-sheet/${photoId}${tokenQuery}`} download={`planche-A4-${documentType}.jpeg`} className="w-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-bold py-4 rounded-xl flex items-center justify-center gap-2.5 transition-colors text-sm">
                         <Icon d={ICONS.photo} size={16} />{fr.result.downloadPrintSheet} A4 Standard
-                      </a>
-                      <div className="grid grid-cols-2 gap-3">
-                        <button type="button" onClick={handleEmailPhoto} className="border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-1.5"><Icon d={ICONS.mail} size={14} />{fr.result.emailMe}</button>
-                        <button type="button" className="border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-1.5"><Icon d={ICONS.star} size={14} />{fr.result.rateUs}</button>
+                      </a>}
+                      <div>
+                        <button type="button" onClick={handleEmailPhoto} className="w-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-1.5"><Icon d={ICONS.mail} size={14} />{fr.result.emailMe}</button>
                       </div>
                     </div>
                   )}

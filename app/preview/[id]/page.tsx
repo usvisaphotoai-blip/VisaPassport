@@ -73,6 +73,7 @@ export default async function PreviewPage(props: { params: Promise<{ id: string 
       initialIsPaid={isPaid}
       from={from}
       downloadToken={downloadToken}
+      hasPrintSheet={!!photoRecord.printSheetUrl}
       strings={strings}
       lang={site?.lang}
       documentLabel={documentLabel}

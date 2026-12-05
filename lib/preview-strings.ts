@@ -10,7 +10,7 @@ export const DEFAULT_PREVIEW_STRINGS = {
   headingHighlight: "ID Photo",
   headingAfter: "Is Ready",
   supportPill: "24/7 Email Support:",
-  guaranteeLine: "100% Acceptance Guarantee • Refund if Rejected",
+  guaranteeLine: "100% Acceptance Guarantee",
   documentPhoto: "Document Photo",
   docPassport: "Passport",
   docVisa: "Visa",
@@ -68,6 +68,7 @@ export const DEFAULT_PREVIEW_STRINGS = {
   paidContact: "For any questions, feel free to contact us at",
   downloadDigital: "Download Digital {doc} Photo",
   printSheet: "Customize & Print Sheet (A4 / 4×6 / 5×7)",
+  downloadPrintSheet: "Download A4 Print Sheet",
   modalBadge: "Human Expert Review",
   modalGuarantee: "• 100% Acceptance Guaranteed",
   modalNote:

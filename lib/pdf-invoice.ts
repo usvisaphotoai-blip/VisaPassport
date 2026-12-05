@@ -62,13 +62,8 @@ export function generateInvoicePdfBuffer(invoice: Partial<IInvoice>): Buffer {
   doc.setTextColor(midSlate[0], midSlate[1], midSlate[2]);
   doc.text("Official Payment Receipt & Tax Invoice", brandTextX, y + 10);
 
-  const businessAddress =
-    invoice.businessDetails?.address ||
-    "Khadda, Kushinagar, Uttar Pradesh, India 274802";
-  const addressLines = doc.splitTextToSize(businessAddress, 85);
-  doc.text(addressLines, brandTextX, y + 14.5);
-
-  const afterAddressY = y + 14.5 + addressLines.length * 3.8;
+  // Business address is intentionally not printed on invoices
+  const afterAddressY = y + 14.5;
   const contactText = `${invoice.businessDetails?.email || "support@pixpassport.com"} • ${
     invoice.businessDetails?.website || "https://pixpassport.com"
   }`;

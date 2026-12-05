@@ -52,6 +52,8 @@ export default async function DePreviewPage(props: { params: Promise<{ id: strin
       localPrice={localPrice}
       expertPrice={expertPrice}
       initialIsPaid={isPaid}
+      hasPrintSheet={!!photoRecord.printSheetUrl}
+      downloadToken={photoRecord.downloadToken || ""}
     />
   );
 }

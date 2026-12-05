@@ -142,47 +142,6 @@ function TrustBadges({
   );
 }
 
-function DedicatedSupportBanner({ t }: { t: PreviewStrings }) {
-  return (
-    <div className="bg-[#0f172a] border border-slate-800 rounded-2xl p-5 sm:p-6 text-white shadow-md">
-      <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-4.5">
-        <div className="w-12 h-12 rounded-xl bg-lime-950/60 border border-lime-500/30 flex items-center justify-center text-lime-400 shrink-0 shadow-inner">
-          <Icon d={ICONS.mail} size={22} className="text-lime-400" />
-        </div>
-        <div className="space-y-2 flex-1">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
-              {t.supportTitle}
-            </h3>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#134e4a]/70 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              {t.supportLive}
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
-            {t.supportBody}
-          </p>
-          <div className="pt-2 flex flex-wrap items-center gap-3.5">
-            <a
-              href="mailto:support@pixpassport.com"
-              className="inline-flex items-center gap-2 bg-[#84cc16] hover:bg-[#74b816] active:scale-[0.98] text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-all shadow-md shadow-lime-500/20"
-            >
-              <Icon d={ICONS.mail} size={15} className="text-white" />
-              <span>{t.supportEmailButton}</span>
-            </a>
-            <div className="flex items-center gap-1.5 text-xs text-slate-300 font-medium">
-              <Icon d={ICONS.clock} size={14} className="text-lime-400" />
-              <span>{t.supportReply}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-
-
 // ─── Main Panels ──────────────────────────────────────────────────────────────
 
 function PhotoPanel({
@@ -297,8 +256,6 @@ function PhotoPanel({
         </div>
       )}
 
-      {/* 24/7 Dedicated Email Support Banner */}
-      <DedicatedSupportBanner t={t} />
     </div>
   );
 }
@@ -322,6 +279,7 @@ function OrderPanel({
   from,
   onOpenFixModal,
   downloadToken,
+  hasPrintSheet,
   t,
 }: any) {
   const [showEmailForm, setShowEmailForm] = useState(false);
@@ -650,30 +608,6 @@ function OrderPanel({
           ) : (
             /* ── Paid ─────────────────────────────────────────────────────────── */
             <div className="space-y-4">
-              <div className="bg-emerald-50 rounded-2xl p-6 text-center border border-emerald-200">
-                <div className="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">
-                  🎉
-                </div>
-
-                <h2 className="text-emerald-800 font-semibold text-xl">
-                  {t.paidTitle}
-                </h2>
-
-                <div className="mt-3 text-emerald-600 text-sm leading-relaxed">
-                  <p>{t.paidReviewed}</p>
-                  <p className="mt-1">{t.paidNotify}</p>
-                  <p className="mt-1">
-                    {t.paidContact}{" "}
-                    <a
-                      href="mailto:support@pixpassport.com"
-                      className="font-medium text-emerald-700 underline"
-                    >
-                      support@pixpassport.com
-                    </a>
-                  </p>
-                </div>
-              </div>
-
               <a
                 href={`/api/download/${photoId}${downloadToken ? `?token=${encodeURIComponent(downloadToken)}` : ""}`}
                 download={`studio-photo-${documentType}.jpeg`}
@@ -682,6 +616,15 @@ function OrderPanel({
                 <Icon d={ICONS.download} size={16} />
                 {formatPreview(t.downloadDigital, { doc: docCategory })}
               </a>
+
+              {hasPrintSheet && <a
+                href={`/api/download-sheet/${photoId}${downloadToken ? `?token=${encodeURIComponent(downloadToken)}` : ""}`}
+                download={`studio-photo-${documentType}-print-sheet-A4.jpeg`}
+                className="w-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-bold py-4 rounded-xl flex items-center justify-center gap-2.5 transition-colors text-sm"
+              >
+                <Icon d={ICONS.photo} size={16} className="shrink-0" />
+                {t.downloadPrintSheet}
+              </a>}
 
               <a
                 href={`/passport-photo-print-template-generator?imageUrl=${encodeURIComponent(`/api/download/${photoId}${downloadToken ? `?token=${encodeURIComponent(downloadToken)}` : ""}`)}&width=${spec?.width_mm || ""}&height=${spec?.height_mm || ""}&name=${encodeURIComponent(spec?.name || "")}`}
@@ -1211,6 +1154,7 @@ export default function PreviewClient({
   initialIsPaid,
   from,
   downloadToken: initialDownloadToken,
+  hasPrintSheet,
   strings: t = DEFAULT_PREVIEW_STRINGS,
   lang,
   documentLabel,
@@ -1225,6 +1169,7 @@ export default function PreviewClient({
   initialIsPaid?: boolean;
   from?: string;
   downloadToken?: string;
+  hasPrintSheet?: boolean;
   strings?: PreviewStrings;
   /** Set when the visitor came from a content/sites country section */
   lang?: string;
@@ -1513,6 +1458,7 @@ export default function PreviewClient({
               from={from}
               onOpenFixModal={() => setIsFixModalOpen(true)}
               downloadToken={downloadToken}
+              hasPrintSheet={hasPrintSheet}
               t={t}
             />
           </div>

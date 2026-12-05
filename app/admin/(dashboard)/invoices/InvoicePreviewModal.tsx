@@ -202,11 +202,7 @@ export default function InvoicePreviewModal({
                     <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-1 mb-1.5">
                       Official Payment Receipt &amp; Tax Invoice
                     </p>
-                    <p className="text-xs text-slate-500 max-w-xs leading-relaxed">
-                      {currentInvoice.businessDetails?.address ||
-                        "Khadda, Kushinagar, Uttar Pradesh, India 274802"}
-                    </p>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-slate-500">
                       {currentInvoice.businessDetails?.email || "support@pixpassport.com"} •{" "}
                       {currentInvoice.businessDetails?.website || "https://pixpassport.com"}
                     </p>
