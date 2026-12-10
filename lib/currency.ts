@@ -56,7 +56,7 @@ const FIXED_PRICES: Record<string, { amount: number; symbol: string; decimals: n
   // Tier 1: Base ($6.99)
   USD: { amount: 7.99, symbol: "$", decimals: 2 },
   EUR: { amount: 7.99, symbol: "€", decimals: 2 },
-  GBP: { amount: 7.99, symbol: "£", decimals: 2 },
+  GBP: { amount: 6.99, symbol: "£", decimals: 2 },
   CHF: { amount: 8.99, symbol: "CHF", decimals: 2 },
   CAD: { amount: 10.99, symbol: "C$", decimals: 2 },
   AUD: { amount: 10.99, symbol: "A$", decimals: 2 },
